@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "generated_at": "2025-02-12T01:35:28Z",
+  "hardware": {
+    "cpu": "AMD Ryzen 7 7435HS",
+    "gpu": "cuda:NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 7848 MiB)",
+    "cuda_toolkit": "CUDA 13.5.37",
+    "cuda_build": true,
+    "gpu_verified": true
+  },
+  "model": "models/tiny_copy.axn",
+  "model_params": 342048,
+  "workload": {
+    "batch": 1,
+    "prefill_tokens": 16,
+    "decode_tokens": 16,
+    "sample": "greedy argmax",
+    "repeats": 50,
+    "warmup": 5
+  },
+  "method": "single-threaded CPU reference / hand-written CUDA kernels; wall-clock around Engine::forward including host-device copies; median and p90 over repeats; no graph capture, batching or CUDA stream overlap",
+  "parity": {
+    "schema": 1,
+    "generated_at": "2025-02-12T01:19:40Z",
+    "cuda_built": true,
+    "status": "verified",
+    "results": [
+      {
+        "precision": "fp32",
+        "max_abs": 1.621246338e-05,
+        "rel_l2": 4.741199432e-07,
+        "cosine": 1,
+        "tokens_match": true,
+        "tolerance_max_abs": 0.001,
+        "pass": true
+      },
+      {
+        "precision": "f16",
+        "max_abs": 2.384185791e-05,
+        "rel_l2": 4.19950347e-07,
+        "cosine": 1,
+        "tokens_match": true,
+        "tolerance_max_abs": 0.05,
+        "pass": true
+      },
+      {
+        "precision": "int8",
+        "max_abs": 3.814697266e-06,
+        "rel_l2": 8.906657815e-08,
+        "cosine": 1,
+        "tokens_match": true,
+        "tolerance_max_abs": 0.05,
+        "pass": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "backend": "cpu",
+      "device": "cpu",
+      "precision": "fp32",
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "prefill_ms_p50": 2.3955435,
+      "prefill_ms_p90": 2.4260691,
+      "prefill_tok_s": 6679.068863,
+      "decode_ms_p50": 0.154548,
+      "decode_ms_p90": 0.160185,
+      "decode_tok_s": 6470.481663,
+      "weight_bytes": 1340160,
+      "weight_read_gb_s": 8.671480705
+    },
+    {
+      "backend": "cpu",
+      "device": "cpu",
+      "precision": "f16",
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "prefill_ms_p50": 13.8139785,
+      "prefill_ms_p90": 14.183604,
+      "prefill_tok_s": 1158.247061,
+      "decode_ms_p50": 0.8687215,
+      "decode_ms_p90": 0.8863171,
+      "decode_tok_s": 1151.1169,
+      "weight_bytes": 670080,
+      "weight_read_gb_s": 0.7713404123
+    },
+    {
+      "backend": "cpu",
+      "device": "cpu",
+      "precision": "int8",
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "prefill_ms_p50": 0.5081315,
+      "prefill_ms_p90": 0.5458075,
+      "prefill_tok_s": 31487.91209,
+      "decode_ms_p50": 0.0354495,
+      "decode_ms_p90": 0.0395261,
+      "decode_tok_s": 28209.14258,
+      "weight_bytes": 359120,
+      "weight_read_gb_s": 10.13046728
+    },
+    {
+      "backend": "cuda",
+      "device": "cuda:NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 7848 MiB)",
+      "precision": "fp32",
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "prefill_ms_p50": 0.13254,
+      "prefill_ms_p90": 0.1372905,
+      "prefill_tok_s": 120718.2737,
+      "decode_ms_p50": 0.1089975,
+      "decode_ms_p90": 0.116465,
+      "decode_tok_s": 9174.522351,
+      "weight_bytes": 1340160,
+      "weight_read_gb_s": 12.29532787
+    },
+    {
+      "backend": "cuda",
+      "device": "cuda:NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 7848 MiB)",
+      "precision": "f16",
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "prefill_ms_p50": 0.1304395,
+      "prefill_ms_p90": 0.1356841,
+      "prefill_tok_s": 122662.2304,
+      "decode_ms_p50": 0.105648,
+      "decode_ms_p90": 0.116227,
+      "decode_tok_s": 9465.394518,
+      "weight_bytes": 670080,
+      "weight_read_gb_s": 6.342571558
+    },
+    {
+      "backend": "cuda",
+      "device": "cuda:NVIDIA GeForce RTX 4060 Laptop GPU (sm_89, 7848 MiB)",
+      "precision": "int8",
+      "prefill_tokens": 16,
+      "decode_tokens": 16,
+      "prefill_ms_p50": 0.1560025,
+      "prefill_ms_p90": 0.1595303,
+      "prefill_tok_s": 102562.4589,
+      "decode_ms_p50": 0.1330215,
+      "decode_ms_p90": 0.139554,
+      "decode_tok_s": 7517.581744,
+      "weight_bytes": 359120,
+      "weight_read_gb_s": 2.699713956
+    }
+  ],
+  "limitations": [
+    "CPU path is scalar and single-threaded: numbers measure correctness-oriented reference code, not optimized BLAS",
+    "GPU decode is launch-bound: each token issues ~15 kernels and this model is far too small to amortize them",
+    "benchmarks measure this machine at this commit; they are not a comparison against other engines",
+    "decode uses a 32-position KV cache; longer contexts change the attention share",
+    "model is 342k parameters and fits in cache, so weight_read_gb_s is a lower bound, not a bandwidth measurement",
+    "no fused kernels, CUDA graphs, streams, batching or power measurement",
+    "no power or thermal measurement",
+    "single sequence, batch=1"
+  ]
+}
