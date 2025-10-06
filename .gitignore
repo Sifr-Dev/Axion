@@ -1,0 +1,12 @@
+build/
+build-*/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/*.pt
+bench/*.log
+bench/*_cpu.json
+bench/*_cuda.json
+/tmp/
+core.*
