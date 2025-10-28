@@ -1,7 +1,7 @@
 # Benchmarks
 
 Every number here was produced by `tools/axion_bench.cpp` on the machine below
-and is stored verbatim (including p90) in [`bench/results.json`](results.json).
+and is stored verbatim (including p90) in [`bench/results.json`](bench/results.json).
 Nothing is estimated, projected or copied from another project.
 
 ## Environment
@@ -106,7 +106,7 @@ logit:
 int8 parity is tighter than fp32 because integer accumulation is exact and
 only the final float scaling differs; fp32 summation order genuinely differs
 between a scalar loop and a warp reduction. Stored in
-[`bench/parity.json`](parity.json).
+[`bench/parity.json`](bench/parity.json).
 
 ## Numerical quality (CPU and GPU agree)
 
