@@ -1,5 +1,11 @@
 # Axion
 
+**English** | [العربية](README.ar.md)
+
+<p align="center">
+  <img src="assets/negative-mark.svg" width="64" height="64" alt="Negative mark">
+</p>
+
 A small, self-contained systems ML inference engine: a C++20 transformer
 runtime with a dependency-free checkpoint loader, scalar CPU reference kernels,
 hand-written CUDA kernels, int8/fp16 quantization, per-layer numerical error
@@ -171,6 +177,7 @@ greedy generation including the EOS transition, and per-layer trace agreement.
 ## Layout
 
 ```
+assets/          Negative mark referenced by both READMEs
 include/axion/   tensor, quant, model, CPU kernels, backend, engine APIs
 src/             CPU kernels, AXN1 loader, engine, CPU backend
 src/cuda/        hand-written kernels + CUDA backend (AXION_CUDA)
@@ -179,6 +186,7 @@ models/          train_copy.py, tiny_copy.axn, eval_set.json
 tests/           C++ CTest suite + pytest checkpoint/training tests
 bench/           results.json, quality.json, parity.json
 docs/            DESIGN.md, MODEL_FORMAT.md
+docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
 ```
 
 ## Limitations

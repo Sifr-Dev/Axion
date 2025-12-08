@@ -1,5 +1,7 @@
 # Design
 
+[العربية](ar/DESIGN.md) | **English**
+
 Axion is a correctness-first inference engine. The rule is: one shared
 orchestration path, two independent arithmetic implementations, and every
 number in the docs traceable to a command.
