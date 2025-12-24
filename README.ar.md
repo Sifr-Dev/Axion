@@ -104,3 +104,111 @@ false، وتوضّح `cuda_unavailable_reason()` أن الملف التنفيذ�
 تكميم لنسخة int8.
 
 إعادة الإنتاج من الصفر:
+
+```bash
+uv venv .venv --python 3.12
+uv pip install torch numpy pytest
+.venv/bin/python models/train_copy.py --steps 4000 --batch 128
+```
+
+## الجودة (CPU، 1,024 تسلسلًا محتجزًا، 8,196 رمزًا موسومًا)
+
+| الدقة | النسخ التام | top-1 | ppl |
+|---|---|---|---|
+| fp32 | 1.0000 | 1.0000 | 1.0000 |
+| fp16 | 1.0000 | 1.0000 | 1.0000 |
+| int8 | 1.0000 | 1.0000 | 1.0000 |
+
+- توافق top-1 بين int8 وfp32: **0.991943** على كل المواضع، و**1.000000** على
+  المواضع الخاضعة للإشراف.
+- جيب تمام الزاوية بين logits النهائية لـ int8 وfp32: **0.999789**، وأقصى
+  انحراف مطلق 1.2517.
+- أسوأ جيب تمام لتنشيطات طبقة بين int8 وfp32: **0.999509** (`blk.2.ffn_act`)؛
+  وأسوأ L2 نسبي: 0.0314.
+- بوابات القبول: النسخ التام في int8 ضمن 0.01 من fp32، وتوافق top-1 أكبر من أو
+  يساوي 0.99، وجيب تمام كل طبقة أكبر من أو يساوي 0.999، وجيب تمام logits أكبر
+  من أو يساوي 0.999. وكلها تنجح.
+
+الجدول الكامل لكل طبقة وخطأ تكميم كل مصفوفة أوزان موجودان في
+[`bench/quality.json`](bench/quality.json) وملخّصان في [BENCHMARKS.md](BENCHMARKS.md).
+
+## زمن استجابة CPU (خيط واحد، دفعة 1)
+
+تعبئة مسبقة (prefill) 16 رمزًا / فك ترميز (decode) 16 رمزًا، وسيط 50 تشغيلًا
+بعد 5 عمليات إحماء:
+
+| الدقة | prefill (رمز/ث) | decode (رمز/ث) | بايتات الأوزان |
+|---|---:|---:|---:|
+| fp32 | 6,679 | 6,470 | 1,340,160 |
+| fp16 | 1,158 | 1,151 | 670,080 |
+| int8 | 31,488 | 28,209 | 359,120 |
+
+## زمن استجابة GPU (RTX 4060 Laptop، أنوية مكتوبة يدويًا)
+
+العمل نفسه، مع `-DAXION_CUDA=ON` وCUDA 13.5.37:
+
+| الدقة | prefill (رمز/ث) | decode (رمز/ث) | بايتات الأوزان |
+|---|---:|---:|---:|
+| fp32 | 120,718 | 9,175 | 1,340,160 |
+| fp16 | 122,662 | 9,465 | 670,080 |
+| int8 | 102,562 | 7,518 | 359,120 |
+
+تبلغ سرعة prefill على GPU نحو 18 ضعف سرعة fp32 على CPU؛ أما decode على GPU
+فيساوي نحو 1.4 ضعف فقط لأن نموذجًا بـ 342 ألف معامل محدود بإطلاق النوى (نحو 15
+نواة لكل رمز). كما أن int8 على GPU **أبطأ** من fp32 على GPU: فكلفة نواة تكميم
+التنشيطات الإضافية أعلى من الحساب الذي توفره. بل إن decode بـ int8 على CPU
+(0.035 ms/رمز) أسرع فعليًا من decode بـ int8 على GPU (0.133 ms/رمز). وهذه
+أرقام كما قيست، دون تحسين أو تلطيف.
+
+fp16 أبطأ على CPU عمدًا: فالنواة المرجعية تحوّل كل قيمة half داخل الحلقة
+الداخلية بدلًا من استخدام جدول بحث. وint8 أسرع بنحو 4.4 ضعف من fp32 عند
+decode. وهذه أرقام كود مرجعي لا خط أساس BLAS محسّن. التفاصيل والطريقة والقيود
+في [BENCHMARKS.md](BENCHMARKS.md).
+
+## الاختبارات
+
+```bash
+ctest --test-dir build --output-on-failure   # kernels, quant, model, e2e
+python -m pytest -q tests/test_checkpoint.py # container + shifted-label checks
+```
+
+يتحقق `axion_tests kernels` من كل نواة CPU مقابل تنفيذات ساذجة مستقلة (بما في
+ذلك الانتباه السببي التزايدي). ويشغّل `e2e` نقطة الحفظ الحقيقية على 256 تسلسلًا
+محتجزًا، ويتحقق من النسخ التام وتوافق int8 والتوليد الجشع بما في ذلك انتقال
+EOS وتوافق التتبع لكل طبقة. ويقارن `cuda` (عند البناء بـ CUDA فقط) logits
+والرموز بين CPU وGPU.
+
+## البنية
+
+```
+assets/          Negative mark referenced by both READMEs
+include/axion/   tensor, quant, model, CPU kernels, backend, engine APIs
+src/             CPU kernels, AXN1 loader, engine, CPU backend
+src/cuda/        hand-written kernels + CUDA backend (AXION_CUDA)
+tools/           axion_run, axion_quality, axion_bench, axion_parity
+models/          train_copy.py, tiny_copy.axn, eval_set.json
+tests/           C++ CTest suite + pytest checkpoint/training tests
+bench/           results.json, quality.json, parity.json
+docs/            DESIGN.md, MODEL_FORMAT.md
+docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
+```
+
+## القيود
+
+- تسلسل واحد ودفعة 1. لا توجد دفعات مستمرة ولا ذاكرة KV مُصفّحة ولا CUDA
+  graphs ولا streams ولا تعدد GPUs.
+- أنوية CPU عددية وأحادية الخيط، وهي كود مرجعي.
+- دعم GPU يستهدف معمارية Ada (sm_89) أولًا؛ تحتاج المعماريات الأخرى إلى
+  `-DAXION_CUDA_ARCH` وغير مختبرة.
+- النموذج صغير عمدًا. هو أداة تحقق من الصحة لا وقت تشغيل لنماذج لغوية كبيرة.
+- تكميم تنشيطات int8 متماثل لكل صف؛ ولا تُنفّذ مقاييس لكل مجموعة ولا معالجة
+  للقيم الشاذة.
+- يبلغ الانحراف المطلق في logits تحت int8 نحو 1.25 رغم أن توافق الرموز 99.19%؛
+  ويحتاج أي أخذ عينات لاحق إلى معايرة خاصة به.
+
+## الترخيص
+
+MIT. المؤلف: Mohamed Salahi
+<264395179+mohamedsalahi@users.noreply.github.com>.
+
+</div>
