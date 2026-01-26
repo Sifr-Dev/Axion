@@ -5,7 +5,7 @@
 Axion محرك استنتاج يضع صحة النتائج أولًا. القاعدة هي: مسار تنسيق واحد مشترك،
 وتنفيذان مستقلان للحساب، وكل رقم في الوثائق قابل للتتبع إلى أمر.
 
-```
+```text
              Model (AXN1: fp32 + int8 + fp16 views)
                             |
                      Engine::forward
@@ -39,7 +39,7 @@ Axion محرك استنتاج يضع صحة النتائج أولًا. القا�
 
 لكل صف `n` من `W`:
 
-```
+```text
 mn = min_k W[n,k]      mx = max_k W[n,k]
 scale[n] = (mx - mn) / 255
 zero[n]  = round(-mn / scale[n])        clamped to [0,255]
@@ -53,7 +53,7 @@ W[n,k]  ~= (q[n,k] - zero[n]) * scale[n]
 
 ### التنشيطات: int8 متماثل بمقياس واحد لكل صف
 
-```
+```text
 amax = max_k |x[m,k]|
 sx[m] = max(amax, 1e-8) / 127
 xq[m,k] = round(x[m,k] / sx[m])         clamped to [-127,127]
@@ -62,7 +62,7 @@ rowsum[m] = sum_k xq[m,k]
 
 ### التحويل الخطي الصحيح
 
-```
+```text
 acc[m,n] = sum_k xq[m,k] * q[n,k]                 (int32)
 y[m,n]   = (acc[m,n] - zero[n] * rowsum[m]) * scale[n] * sx[m]
 ```

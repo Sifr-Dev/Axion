@@ -5,7 +5,7 @@
 
 ## تخطيط الملف
 
-```
+```text
 offset 0        char[4]   "AXN1"
 offset 4        u32 LE    version (1)
 offset 8        u32 LE    header_json_bytes (H)
