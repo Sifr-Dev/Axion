@@ -180,7 +180,7 @@ EOS وتوافق التتبع لكل طبقة. ويقارن `cuda` (عند ال�
 
 ## البنية
 
-```
+```text
 assets/          Negative mark referenced by both READMEs
 include/axion/   tensor, quant, model, CPU kernels, backend, engine APIs
 src/             CPU kernels, AXN1 loader, engine, CPU backend
