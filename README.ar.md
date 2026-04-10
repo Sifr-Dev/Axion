@@ -4,10 +4,6 @@
 
 [**English**](README.md) | **العربية**
 
-<p align="center">
-  <img src="assets/negative-mark.svg" width="64" height="64" alt="شعار Negative">
-</p>
-
 محرك استنتاج صغير ومكتفٍ بذاته لتعلّم الآلة على الأنظمة (systems ML): وقت
 تشغيل لمحوّل (transformer) مكتوب بـ C++20، مع محمّل نقاط حفظ (checkpoint) بلا
 تبعيات خارجية، وأنوية CPU مرجعية عددية، وأنوية CUDA مكتوبة يدويًا، وتكميم
@@ -22,7 +18,10 @@ int8/fp16، ومحاسبة الخطأ العددي لكل طبقة، وقياس�
 لا BLAS ولا cuBLAS ولا PyTorch وقت التشغيل. يُستخدم PyTorch فقط لتدريب نقطة
 الحفظ وتصديرها.
 
-## الحالة (بصراحة)
+النموذج صغير عمدًا: هو أداة تحقق من الصحة وليس بيئة تشغيل لنماذج لغوية كبيرة،
+بدفعة واحدة ونوى معالج عددية بخيط واحد.
+
+## الحالة
 
 | المسار | بُني | نُفّذ | الدليل |
 |---|---|---|---|
@@ -111,7 +110,7 @@ uv pip install torch numpy pytest
 .venv/bin/python models/train_copy.py --steps 4000 --batch 128
 ```
 
-## الجودة (CPU، 1,024 تسلسلًا محتجزًا، 8,196 رمزًا موسومًا)
+## الجودة
 
 | الدقة | النسخ التام | top-1 | ppl |
 |---|---|---|---|
@@ -132,7 +131,7 @@ uv pip install torch numpy pytest
 الجدول الكامل لكل طبقة وخطأ تكميم كل مصفوفة أوزان موجودان في
 [`bench/quality.json`](bench/quality.json) وملخّصان في [BENCHMARKS.md](BENCHMARKS.md).
 
-## زمن استجابة CPU (خيط واحد، دفعة 1)
+## زمن استجابة CPU
 
 تعبئة مسبقة (prefill) 16 رمزًا / فك ترميز (decode) 16 رمزًا، وسيط 50 تشغيلًا
 بعد 5 عمليات إحماء:
@@ -143,7 +142,7 @@ uv pip install torch numpy pytest
 | fp16 | 1,158 | 1,151 | 670,080 |
 | int8 | 31,488 | 28,209 | 359,120 |
 
-## زمن استجابة GPU (RTX 4060 Laptop، أنوية مكتوبة يدويًا)
+## زمن استجابة GPU
 
 العمل نفسه، مع `-DAXION_CUDA=ON` وCUDA 13.5.37:
 
@@ -208,7 +207,7 @@ docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
 
 ## الترخيص
 
-MIT. المؤلف: Mohamed Salahi
+MIT. المؤلف: Mohamed Salahy
 <264395179+mohamedsalahi@users.noreply.github.com>.
 
 </div>

@@ -2,10 +2,6 @@
 
 **English** | [العربية](README.ar.md)
 
-<p align="center">
-  <img src="assets/negative-mark.svg" width="64" height="64" alt="Negative mark">
-</p>
-
 A small, self-contained systems ML inference engine: a C++20 transformer
 runtime with a dependency-free checkpoint loader, scalar CPU reference kernels,
 hand-written CUDA kernels, int8/fp16 quantization, per-layer numerical error
@@ -20,7 +16,10 @@ backend is available).
 No BLAS, no cuBLAS, no PyTorch at run time. PyTorch is used only to train and
 export the checkpoint.
 
-## Status (honest)
+The model is deliberately tiny: it is a correctness harness, not an LLM runtime,
+with batch size 1 and scalar single-thread CPU kernels.
+
+## Status
 
 | Path | Built | Executed | Evidence |
 |---|---|---|---|
@@ -109,7 +108,7 @@ uv pip install torch numpy pytest
 .venv/bin/python models/train_copy.py --steps 4000 --batch 128
 ```
 
-## Quality (CPU, 1,024 held-out sequences, 8,196 labelled tokens)
+## Quality
 
 | precision | exact-copy | top-1 | ppl |
 |---|---|---|---|
@@ -129,7 +128,7 @@ The full per-layer table and per-matrix weight error are in
 [`bench/quality.json`](bench/quality.json) and summed up in
 [BENCHMARKS.md](BENCHMARKS.md).
 
-## CPU latency (single thread, batch 1)
+## CPU latency
 
 Prefill 16 tokens / decode 16 tokens, median of 50 runs after 5 warmups:
 
@@ -139,9 +138,10 @@ Prefill 16 tokens / decode 16 tokens, median of 50 runs after 5 warmups:
 | fp16 | 1,158 | 1,151 | 670,080 |
 | int8 | 31,488 | 28,209 | 359,120 |
 
-## GPU latency (RTX 4060 Laptop, hand-written kernels)
+## GPU latency
 
-Same workload, `-DAXION_CUDA=ON`, CUDA 13.5.37:
+Same workload, `-DAXION_CUDA=ON`, CUDA 13.5.37, on one machine (RTX 4060
+Laptop, hand-written kernels):
 
 | precision | prefill tok/s | decode tok/s | weight bytes |
 |---|---:|---:|---:|
@@ -205,5 +205,5 @@ docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
 
 ## License
 
-MIT. Author: Mohamed Salahi
+MIT. Author: Mohamed Salahy
 <264395179+mohamedsalahi@users.noreply.github.com>.
