@@ -2,7 +2,7 @@
   "name": "Axion",
   "displayName": "Axion",
   "repo": "Axion",
-  "description": "Systems ML inference engine with hand-written CPU/CUDA kernels, int8 and fp16 quantization, per-layer error accounting and honest benchmarks",
+  "description": "Systems ML inference engine with hand-written CPU/CUDA kernels, int8 and fp16 quantization, per-layer error accounting and reproducible benchmarks",
   "summary": "C++20 transformer runtime with a dependency-free AXN1 loader, scalar CPU reference kernels, hand-written CUDA kernels gated by AXION_CUDA, a deterministic copy/induction checkpoint trained from scratch, int8-vs-fp32 quality analysis and reproducible latency benchmarks.",
   "stack": [
     "cpp20",
@@ -14,5 +14,5 @@
   "status": "active",
   "primary_language": "C++",
   "license": "MIT",
-  "author": "Mohamed Salahi"
+  "author": "Mohamed Salahy"
 }
