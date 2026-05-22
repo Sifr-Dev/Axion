@@ -40,14 +40,14 @@ int8/fp16، ومحاسبة الخطأ العددي لكل طبقة، وقياس�
 ## البناء
 
 ```bash
-# CPU only (this is what CI uses)
+# CPU فقط (هذا ما يستخدمه CI)
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAXION_CUDA=OFF
 cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
 ```bash
-# Hand-written CUDA backend (requires nvcc on PATH; on Arch: source /etc/profile.d/cuda.sh)
+# خلفية CUDA المكتوبة يدويًا (تحتاج nvcc في PATH؛ على Arch: source /etc/profile.d/cuda.sh)
 cmake -S . -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DAXION_CUDA=ON -DAXION_CUDA_ARCH=89
 cmake --build build-cuda -j
@@ -60,7 +60,7 @@ false، وتوضّح `cuda_unavailable_reason()` أن الملف التنفيذ�
 ## التشغيل
 
 ```bash
-# Copy/induction: BOS prefix SEP -> reproduce prefix -> EOS
+# نسخ/استقراء: BOS ثم البادئة ثم SEP، ثم إعادة إنتاج البادئة، ثم EOS
 ./build/axion_run --model models/tiny_copy.axn --precision int8 \
   --prompt "31 23 3 19 12 3 5 22 30" --max-new 10
 # generated: 23 3 19 12 3 5 22
@@ -69,15 +69,15 @@ false، وتوضّح `cuda_unavailable_reason()` أن الملف التنفيذ�
 أدوات أخرى:
 
 ```bash
-# held-out accuracy, top-1 agreement, per-layer int8-vs-fp32 error
+# دقة المجموعة المحتجزة، وتوافق top-1، وخطأ int8 مقابل fp32 لكل طبقة
 ./build/axion_quality --model models/tiny_copy.axn \
   --eval models/eval_set.json --out bench/quality.json
 
-# latency (single sequence, batch 1, prefill 16, decode 16)
+# زمن الاستجابة (تسلسل واحد، دفعة 1، prefill 16، decode 16)
 ./build/axion_bench --model models/tiny_copy.axn --backend cpu \
   --out bench/results_cpu.json
 
-# CPU-vs-GPU logits/token parity; safe on GPU-less machines
+# تكافؤ logits والرموز بين CPU وGPU؛ آمن على الأجهزة بلا GPU
 ./build/axion_parity --model models/tiny_copy.axn --out bench/parity.json
 ```
 
@@ -180,16 +180,16 @@ EOS وتوافق التتبع لكل طبقة. ويقارن `cuda` (عند ال�
 ## البنية
 
 ```text
-assets/          Negative mark referenced by both READMEs
-include/axion/   tensor, quant, model, CPU kernels, backend, engine APIs
-src/             CPU kernels, AXN1 loader, engine, CPU backend
-src/cuda/        hand-written kernels + CUDA backend (AXION_CUDA)
-tools/           axion_run, axion_quality, axion_bench, axion_parity
-models/          train_copy.py, tiny_copy.axn, eval_set.json
-tests/           C++ CTest suite + pytest checkpoint/training tests
-bench/           results.json, quality.json, parity.json
-docs/            DESIGN.md, MODEL_FORMAT.md
-docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
+assets/          علامة المحفظة التي يشير إليها الملفان
+include/axion/   واجهات الموتر والتكميم والنموذج وأنوية CPU والخلفية والمحرك
+src/             أنوية CPU، ومحمّل AXN1، والمحرك، وخلفية CPU
+src/cuda/        أنوية مكتوبة يدويًا وخلفية CUDA (AXION_CUDA)
+tools/           axion_run وaxion_quality وaxion_bench وaxion_parity
+models/          train_copy.py وtiny_copy.axn وeval_set.json
+tests/           مجموعة CTest بلغة C++ واختبارات pytest لنقطة الحفظ والتدريب
+bench/           results.json وquality.json وparity.json
+docs/            DESIGN.md وMODEL_FORMAT.md
+docs/ar/         النسختان العربية من DESIGN.md وMODEL_FORMAT.md
 ```
 
 ## القيود
