@@ -8,5 +8,7 @@ models/*.pt
 bench/*.log
 bench/*_cpu.json
 bench/*_cuda.json
+bench/parity-cpu.json
+bench/quality-ci.json
 /tmp/
 core.*

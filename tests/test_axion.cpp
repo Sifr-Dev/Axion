@@ -418,9 +418,7 @@ void test_cuda() {
   auto ev = axion::test::load_eval(kEval, 3);
   for (axion::Precision p : {axion::Precision::FP32, axion::Precision::F16,
                              axion::Precision::INT8}) {
-    axion::Backend* raw_cpu = nullptr;
     auto cpu_b = axion::make_backend(p, false);
-    raw_cpu = cpu_b.get();
     axion::Engine ec(m, std::move(cpu_b));
     axion::Engine eg(m, axion::make_backend(p, true));
     std::printf("  backend: %s\n", eg.backend().device_info().c_str());
@@ -448,7 +446,6 @@ void test_cuda() {
     const double tol = p == axion::Precision::FP32 ? 1e-3 : 5e-2;
     CHECK(worst <= tol);
     CHECK(worst_cos >= 0.9999);
-    (void)raw_cpu;
   }
   std::printf("  %d checks\n", g_checks);
 }

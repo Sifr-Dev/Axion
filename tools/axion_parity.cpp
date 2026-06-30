@@ -33,9 +33,6 @@ Run run_once(const Model& model, Precision p, bool gpu,
   r.logits.resize(static_cast<size_t>(r.T) * V);
   eng.reset();
   eng.forward(prompt.data(), r.T, r.logits.data());
-  for (int t = 0; t < r.T; ++t) {
-    r.tokens.push_back(tools::argmax(r.logits.data() + static_cast<size_t>(t) * V, V));
-  }
   const int eos = model.header.has("tokens")
                       ? model.header.at("tokens").get_int("eos", 32)
                       : 32;
@@ -64,13 +61,13 @@ int main(int argc, char** argv) {
 
     std::ostringstream os;
     os << "{\"schema\":1,\"generated_at\":\"" << tools::utc_now() << "\",";
-    os << "\"cuda_built\":" << (cuda_available() ? "true" : "false") << ",";
+    os << "\"cuda_built\":" << (cuda_compiled() ? "true" : "false") << ",";
 
     if (!cuda_available()) {
       const std::string reason = cuda_unavailable_reason();
       std::cout << "GPU parity: NOT VERIFIED\n  reason: " << reason << "\n";
       os << "\"status\":\"not_verified\",\"reason\":" << json::escape(reason)
-         << "\",\"results\":[]}\n";
+         << ",\"results\":[]}\n";
       if (!out_path.empty()) {
         std::ofstream f(out_path);
         f << os.str();

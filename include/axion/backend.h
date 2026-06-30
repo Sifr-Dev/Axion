@@ -57,6 +57,7 @@ class Backend {
 // Factory. `gpu=true` throws if the binary was built without CUDA support.
 std::unique_ptr<Backend> make_backend(Precision p, bool gpu);
 bool cuda_available();
+bool cuda_compiled();
 const char* cuda_unavailable_reason();
 
 }  // namespace axion
