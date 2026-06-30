@@ -174,10 +174,6 @@ int main(int argc, char** argv) {
       wstats.push_back(std::move(st));
     }
 
-    const double logit_max = [&] {
-      size_t n = std::min(fp32.first_logits.size(), i8.first_logits.size());
-      return compare(fp32.first_logits.data(), i8.first_logits.data(), n);
-    }().max_abs;
     const StepStats logit_stats =
         compare(fp32.first_logits.data(), i8.first_logits.data(),
                 std::min(fp32.first_logits.size(), i8.first_logits.size()));
@@ -219,8 +215,8 @@ int main(int argc, char** argv) {
     line("int8", i8);
     std::printf("\ntop-1 agreement vs fp32: f16 %.6f  int8 %.6f (labeled %.6f)\n",
                 agree16, agree8, agree8_labeled);
-    std::printf("int8 logits vs fp32: max_abs %.6g  cosine %.6f\n", logit_max,
-                logit_stats.cosine);
+    std::printf("int8 logits vs fp32: max_abs %.6g  cosine %.6f\n",
+                logit_stats.max_abs, logit_stats.cosine);
     if (do_trace) {
       std::printf("\nper-layer int8-vs-fp32 activation error:\n");
       std::printf("%-22s %10s %12s %10s\n", "layer", "max_abs", "rel_l2", "cosine");
@@ -282,7 +278,7 @@ int main(int argc, char** argv) {
     os << "  ],\n";
     os << "  \"thresholds\": {\"int8_exact_copy_delta_max\":0.01,"
           "\"int8_top1_agreement_min\":0.99,\"per_layer_cosine_min\":0.999,"
-          "\"logits_cosine_min\":0.999,\"logits_max_abs_max\":1.0},\n";
+          "\"logits_cosine_min\":0.999},\n";
     os << "  \"checks\": {\"quality\": " << (pass_quality ? "true" : "false")
        << ", \"logits\": " << (pass_logits ? "true" : "false")
        << ", \"worst_layer_cosine\": " << json::num(worst_layer_cos)

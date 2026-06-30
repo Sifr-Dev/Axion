@@ -114,8 +114,7 @@ int main(int argc, char** argv) {
     }
 
     if (!out_path.empty()) {
-      const bool cuda_built = std::string(cuda_unavailable_reason()).find(
-                                  "without AXION_CUDA") == std::string::npos;
+      const bool cuda_built = cuda_compiled();
       std::ostringstream os;
       os << "{\n";
       os << "  \"schema\": 1,\n";

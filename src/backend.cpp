@@ -23,4 +23,12 @@ std::unique_ptr<Backend> make_backend(Precision p, bool gpu) {
 #endif
 }
 
+bool cuda_compiled() {
+#ifdef AXION_CUDA
+  return true;
+#else
+  return false;
+#endif
+}
+
 }  // namespace axion

@@ -21,6 +21,11 @@ jobs:
         run: ./build/axion_quality --model models/tiny_copy.axn --eval models/eval_set.json --out bench/quality-ci.json
       - name: Greedy copy generation
         run: ./build/axion_run --model models/tiny_copy.axn --precision int8 --prompt "31 23 3 19 12 3 5 22 30" --max-new 8
+      - name: CPU parity report is valid JSON
+        run: |
+          ./build/axion_parity --model models/tiny_copy.axn \
+            --prompt "31 23 3 19 12 3 5 22 30" --out bench/parity-cpu.json
+          python3 -c "import json; d=json.load(open('bench/parity-cpu.json')); assert d['status'] == 'not_verified'"
       - uses: actions/upload-artifact@v4
         with:
           name: quality-report
