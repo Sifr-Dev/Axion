@@ -47,9 +47,9 @@ def main():
         "parity": parity,
         "results": results,
         "limitations": sorted(set(cpu["limitations"] + [
-            "GPU decode is launch-bound: each token issues ~15 kernels and this "
-            "model is far too small to amortize them",
-            "no fused kernels, CUDA graphs, streams, batching or power measurement",
+            "GPU decode is launch-bound: each token issues 42 kernels in fp32 "
+            "and 57 in int8, and this model is far too small to amortize them",
+            "no fused kernels, CUDA graphs, streams or batching",
             "benchmarks measure this machine at this commit; they are not a "
             "comparison against other engines",
         ])),
