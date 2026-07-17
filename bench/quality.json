@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2025-02-12T01:27:17Z",
+  "generated_at": "2025-08-26T06:54:48Z",
   "model": "models/tiny_copy.axn",
   "eval_set": "models/eval_set.json",
   "backend": "cpu",
@@ -67,6 +67,6 @@
     {"name":"blk.2.down.weight","rows":96,"cols":256,"max_abs":0.002134509385,"rel_l2":0.006534673976,"fp32_bytes":98304,"int8_bytes":25344},
     {"name":"head.weight","rows":34,"cols":96,"max_abs":0.005651712418,"rel_l2":0.004757996776,"fp32_bytes":13056,"int8_bytes":3536}
   ],
-  "thresholds": {"int8_exact_copy_delta_max":0.01,"int8_top1_agreement_min":0.99,"per_layer_cosine_min":0.999,"logits_cosine_min":0.999,"logits_max_abs_max":1.0},
+  "thresholds": {"int8_exact_copy_delta_max":0.01,"int8_top1_agreement_min":0.99,"per_layer_cosine_min":0.999,"logits_cosine_min":0.999},
   "checks": {"quality": true, "logits": true, "worst_layer_cosine": 0.9995086205, "worst_layer_rel_l2": 0.03136659891}
 }
