@@ -7,7 +7,7 @@ orchestration path, two independent arithmetic implementations, and every
 number in the docs traceable to a command.
 
 ```
-             Model (AXN1: fp32 + int8 + fp16 views)
+             Model (AXN1: fp32 + int8 stored, fp16 derived)
                             |
                      Engine::forward
         embed -> [RMSNorm -> QKV -> attention -> proj
@@ -21,15 +21,26 @@ number in the docs traceable to a command.
 ```
 
 `Engine` owns no arithmetic. It only sequences calls to
-`Backend::linear/norm/silu/mul/softmax/add/embed/attention` and records
-activations when tracing is enabled. This is what makes CPU/GPU parity a
-meaningful test: both backends execute the same graph.
+`Backend::norm/linear/attention/silu/mul/add/embed` and records activations when
+tracing is enabled. The `softmax` and `gelu` backend methods exist because the
+kernel layer exposes them and the tests exercise them, but the decoder graph
+uses SiLU and the attention kernel owns its own softmax. This division is what
+makes CPU/GPU parity a meaningful test: both backends execute the same graph in
+the same order.
+
+The engine is decoder-only. `Engine::forward` appends `n` tokens to a per-layer
+KV cache and returns logits for those `n` positions. `Engine::generate` calls it
+once for the prompt and once per generated token, with greedy argmax selection
+and an optional stop token.
 
 ## Tensor and weight layout
 
 - Activations are row-major `[tokens, features]` float32.
 - All linear weights are `[out_features, in_features]` (PyTorch convention),
   so `y[m,n] = sum_k x[m,k] * W[n,k]`.
+- RMSNorm weights and the final norm weight are 1-D vectors of length
+  `d_model`. AXN1 stores them as `[d_model]`; the loader also accepts `[1,
+  d_model]`.
 - Masked attention is causal: query at absolute position `p` attends to keys
   `0..p`. The KV cache stores `[max_seq, d_model]` per layer; prefill and
   incremental decode use the same kernel with `Tq` and `Tk`.
@@ -76,14 +87,18 @@ tighter than fp32 parity, whose sum order genuinely differs.
 
 ### fp16
 
-Weights are stored as IEEE binary16 bit patterns with round-to-nearest-even
-conversion; accumulation is fp32. Activations stay fp32.
+At load, weights are converted to IEEE binary16 bit patterns with
+round-to-nearest-even conversion; accumulation is fp32. Activations stay fp32.
+AXN1 does not store fp16; the fp16 matrix is derived from the fp32 weights.
 
 ## Error accounting
 
 `Engine::set_trace(true)` downloads every activation stage:
-`embed`, `blk.i.n1`, `qkv`, `attn`, `proj`, `resid1`, `n2`, `gate`, `up`,
-`ffn_act`, `down`, `resid2`, then `final_norm` and logits.
+`embed`, then for each layer `n1`, `qkv`, `attn`, `proj`, `resid1`, `n2`,
+`gate`, `up`, `ffn_act`, `down`, `resid2`, then `final_norm`. The logits are
+always returned by `forward` and are compared separately, not stored in the
+trace. The trace is cleared at the start of every `forward` call, so a trace
+describes exactly one sequence.
 
 `axion_quality` runs the same sequence through an fp32 engine and an int8
 engine and reports, per stage:
@@ -132,6 +147,13 @@ Plain CUDA C++, no libraries, in `src/cuda/kernels.cu`:
 The append and attention kernels are separate launches so the K/V writes are
 ordered before any query reads them. The attention kernel uses dynamic shared
 memory sized to the key length for the score vector.
+
+A single decode step issues 42 kernel launches per token in fp32: 13 per layer
+(norm, QKV, append K/V, attention, projection, residual add, norm, gate, up,
+SiLU, multiply, down, residual add), plus embedding, final norm and the head.
+The int8 path adds one activation-quantization launch before each of the five
+linear layers, for 57 launches per token. At 342k parameters this launch count,
+not arithmetic, is what sets GPU decode latency.
 
 `AXION_CUDA=OFF` compiles `backend_stub.cpp` instead and the factory throws a
 descriptive error if a GPU is requested.

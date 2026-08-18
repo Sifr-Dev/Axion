@@ -2,7 +2,7 @@
 
 [العربية](ar/MODEL_FORMAT.md) | **English**
 
-Axion checkpoints are a single file: an ASCII JSON header followed by a
+Axion checkpoints are a single file: a UTF-8 JSON header followed by a
 256-byte-aligned binary blob. No protobuf, no flatbuffers, no external reader.
 
 ## File layout
@@ -60,13 +60,14 @@ config values are integers.
 ```
 
 - `shape` is `[rows, cols]`; 1-D vectors (RMSNorm weights) are stored as
-  `[1, D]`.
+  `[D]`. The C++ loader accepts either `[D]` or `[1, D]` for those tensors.
 - `dtype` is `f32` or `i8`.
 - `f32` data is little-endian IEEE binary32, row-major.
 - `i8` data is one byte per weight in `[0,255]`, stored in an `int8_t`
   container. Readers must cast through `uint8_t`; values 128..255 look negative
   if read signed.
-- `scales` are `rows` float32 values; `zeros` are `rows` int32 values.
+- `scales` are `rows` float32 values; `zeros` are `rows` int32 values, both
+  little-endian and recorded with `scales_nbytes` / `zeros_nbytes`.
 - A `.i8` tensor is optional. If absent, the loader quantizes the fp32 tensor
   with the same asymmetric per-output-channel scheme at load time.
 
@@ -76,14 +77,14 @@ config values are integers.
 |---|---|---|
 | `tok_emb` | `[vocab, d_model]` | f32 |
 | `pos_emb` | `[max_seq, d_model]` | f32 |
-| `blk.L.n1.weight` | `[1, d_model]` | f32 |
+| `blk.L.n1.weight` | `[d_model]` | f32 |
 | `blk.L.qkv.weight` | `[3*d_model, d_model]` | f32 + `.i8` |
 | `blk.L.proj.weight` | `[d_model, d_model]` | f32 + `.i8` |
-| `blk.L.n2.weight` | `[1, d_model]` | f32 |
+| `blk.L.n2.weight` | `[d_model]` | f32 |
 | `blk.L.gate.weight` | `[d_ff, d_model]` | f32 + `.i8` |
 | `blk.L.up.weight` | `[d_ff, d_model]` | f32 + `.i8` |
 | `blk.L.down.weight` | `[d_model, d_ff]` | f32 + `.i8` |
-| `norm.weight` | `[1, d_model]` | f32 |
+| `norm.weight` | `[d_model]` | f32 |
 | `head.weight` | `[vocab, d_model]` | f32 + `.i8` |
 
 All linear weights are `[out_features, in_features]`, matching PyTorch.
@@ -96,7 +97,8 @@ quantization. Storing both makes the comparison exact: the fp32 path uses the
 original trained weights, the int8 path uses quantized weights plus quantized
 activations.
 
-Cost: 1.73 MB total instead of ~1.1 MB. Acceptable for a test artifact.
+Cost: the file is 1.73 MB. The int8 copy adds 0.36 MB to the fp32 tensors,
+which is acceptable for a test artifact.
 
 ## Validation
 
