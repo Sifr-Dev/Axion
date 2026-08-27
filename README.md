@@ -151,7 +151,7 @@ after training.
 | checkpoint | `models/tiny_copy.axn`, 1,733,120 bytes, 41 tensors |
 | linear weight bytes | 1,340,160 fp32, 670,080 fp16, 359,120 int8 |
 | training | `models/train_copy.py`, 4,000 steps, batch 128, seed 1234 |
-| training time | 26 s to step 4,000 on the RTX 4060 Laptop, PyTorch 2.15.0+cu132 |
+| training time | 26 s to step 4,000 on an idle machine, 40 s under concurrent load; RTX 4060 Laptop, PyTorch 2.15.0+cu132 |
 
 The checkpoint stores each linear matrix twice: fp32 and asymmetric int8 with
 one scale and zero point per output channel. The fp32 path uses the trained
@@ -164,6 +164,7 @@ Reproduce training from scratch:
 ```bash
 uv venv .venv --python 3.12
 uv pip install torch numpy pytest
+mkdir -p /tmp/axion-train
 .venv/bin/python models/train_copy.py --steps 4000 --batch 128 \
   --out /tmp/axion-train/tiny_copy.axn
 ```
