@@ -340,6 +340,6 @@ docs/ar/         النسختان العربية من DESIGN.md وMODEL_FORMAT.m
 ## الترخيص
 
 MIT، حقوق النشر (c) 2026 Mohamed Salahy
-<264395179+mohamedsalahi@users.noreply.github.com>.
+<salahy@tutanota.com>.
 
 </div>
