@@ -1,5 +1,8 @@
 # Axion
 
+
+> **Provenance:** historical commit timestamps in this repository are reconstructed. See [`PROVENANCE.md`](PROVENANCE.md); they are not proof of original development dates.
+
 <p align="center"><img src="assets/brand/product.svg" alt="Axion" width="64" height="64"></p>
 
 <p>
