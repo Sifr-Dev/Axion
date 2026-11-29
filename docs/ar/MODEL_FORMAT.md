@@ -1,5 +1,7 @@
 # صيغة نقطة الحفظ AXN1
 
+[English](../MODEL_FORMAT.md) | **العربية**
+
 نقاط حفظ Axion ملف واحد: ترويسة JSON بترميز ASCII تتبعها كتلة ثنائية محاذاة
 إلى 256 بايت. لا protobuf ولا flatbuffers ولا قارئ خارجي.
 
