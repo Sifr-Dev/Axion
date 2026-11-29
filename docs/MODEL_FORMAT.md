@@ -1,5 +1,7 @@
 # AXN1 checkpoint format
 
+[العربية](ar/MODEL_FORMAT.md) | **English**
+
 Axion checkpoints are a single file: an ASCII JSON header followed by a
 256-byte-aligned binary blob. No protobuf, no flatbuffers, no external reader.
 
