@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-cpu:
+    name: CPU build + CTest + quality
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (CUDA off)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAXION_CUDA=OFF
+      - name: Build
+        run: cmake --build build -j4
+      - name: CTest
+        run: ctest --test-dir build --output-on-failure
+      - name: Int8-vs-fp32 quality report
+        run: ./build/axion_quality --model models/tiny_copy.axn --eval models/eval_set.json --out bench/quality-ci.json
+      - name: Greedy copy generation
+        run: ./build/axion_run --model models/tiny_copy.axn --precision int8 --prompt "31 23 3 19 12 3 5 22 30" --max-new 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quality-report
+          path: bench/quality-ci.json
+
+  build-cuda-compile:
+    name: CUDA kernels compile (no GPU)
+    runs-on: ubuntu-24.04
+    container: nvidia/cuda:12.6.3-devel-ubuntu22.04
+    steps:
+      - name: Toolchain
+        run: apt-get update && apt-get install -y --no-install-recommends git cmake ninja-build build-essential ca-certificates
+      - uses: actions/checkout@v4
+      - name: Configure (CUDA on)
+        run: cmake -S . -B build-cuda -G Ninja -DCMAKE_BUILD_TYPE=Release -DAXION_CUDA=ON -DAXION_CUDA_ARCH=89
+      - name: Build CUDA backend
+        run: cmake --build build-cuda -j4
+      - name: CTest (cuda test skips without a device)
+        run: ctest --test-dir build-cuda --output-on-failure
+
+  checkpoint-python:
+    name: Checkpoint + training smoke (pytest)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyTorch (CPU)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pytest
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Pytest
+        run: python -m pytest -q tests/test_checkpoint.py
