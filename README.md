@@ -18,9 +18,9 @@ export the checkpoint.
 
 | Path | Built | Executed | Evidence |
 |---|---|---|---|
-| CPU fp32 reference | yes | yes | CTest `e2e`, `axion_quality` |
-| CPU fp16 weights | yes | yes | CTest `e2e`, `axion_quality` |
-| CPU int8 weights + activations | yes | yes | CTest `e2e`, `axion_quality` |
+| CPU fp32 reference | yes | yes | CTest `e2e`; `axion_quality` |
+| CPU fp16 weights | yes | yes | CTest `e2e`; `axion_quality` |
+| CPU int8 weights + activations | yes | yes | CTest `e2e`; `axion_quality` |
 | CUDA kernels + backend | yes, `-DAXION_CUDA=ON` | yes, RTX 4060 Laptop | `axion_parity`, CTest `cuda` |
 | GPU benchmark | yes | yes | `axion_bench --backend cuda` |
 
