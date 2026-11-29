@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 # Axion
 
 [**English**](README.md) | **العربية**
@@ -208,3 +210,5 @@ docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
 
 MIT. المؤلف: Mohamed Salahi
 <264395179+mohamedsalahi@users.noreply.github.com>.
+
+</div>
