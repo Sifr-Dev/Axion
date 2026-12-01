@@ -92,7 +92,7 @@ All linear weights are `[out_features, in_features]`, matching PyTorch.
 
 If only int8 were stored, running "fp32" would mean dequantizing the int8
 weights, and any reported int8-vs-fp32 difference would only cover activation
-quantization. Storing both makes the comparison honest: the fp32 path uses the
+quantization. Storing both makes the comparison exact: the fp32 path uses the
 original trained weights, the int8 path uses quantized weights plus quantized
 activations.
 
