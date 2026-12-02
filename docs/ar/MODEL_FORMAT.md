@@ -2,7 +2,7 @@
 
 [English](../MODEL_FORMAT.md) | **العربية**
 
-نقاط حفظ Axion ملف واحد: ترويسة JSON بترميز ASCII تتبعها كتلة ثنائية محاذاة
+نقاط حفظ Axion ملف واحد: ترويسة JSON بترميز UTF-8 تتبعها كتلة ثنائية محاذاة
 إلى 256 بايت. لا protobuf ولا flatbuffers ولا قارئ خارجي.
 
 ## تخطيط الملف
@@ -59,13 +59,15 @@ offset data_offset ...    tensor blob
 ```
 
 - `shape` بالشكل `[rows, cols]`؛ وتُخزَّن المتجهات أحادية البعد (أوزان
-  RMSNorm) بالشكل `[1, D]`.
+  RMSNorm) بالشكل `[D]`. ويقبل محمّل C++ الشكلين `[D]` و`[1, D]` لهذه
+  الموترات.
 - `dtype` إما `f32` أو `i8`.
 - بيانات `f32` هي IEEE binary32 قليلة النهاية (little-endian) وبترتيب الصفوف.
 - بيانات `i8` بايت واحد لكل وزن في المدى `[0,255]`، مخزّنة في حاوية `int8_t`.
   يجب على القراء التحويل عبر `uint8_t`؛ فالقيم 128..255 تبدو سالبة إذا قُرئت
   كإشارة.
-- `scales` عبارة عن `rows` قيمة float32؛ و`zeros` عبارة عن `rows` قيمة int32.
+- `scales` عبارة عن `rows` قيمة float32؛ و`zeros` عبارة عن `rows` قيمة int32،
+  وكلتاهما قليلة النهاية ومسجّلتان بـ `scales_nbytes` و`zeros_nbytes`.
 - موتر `.i8` اختياري. وإذا غاب، كمّم المحمّل موتر fp32 بالطريقة غير المتماثلة
   نفسها لكل قناة إخراج عند التحميل.
 
@@ -75,14 +77,14 @@ offset data_offset ...    tensor blob
 |---|---|---|
 | `tok_emb` | `[vocab, d_model]` | f32 |
 | `pos_emb` | `[max_seq, d_model]` | f32 |
-| `blk.L.n1.weight` | `[1, d_model]` | f32 |
+| `blk.L.n1.weight` | `[d_model]` | f32 |
 | `blk.L.qkv.weight` | `[3*d_model, d_model]` | f32 + `.i8` |
 | `blk.L.proj.weight` | `[d_model, d_model]` | f32 + `.i8` |
-| `blk.L.n2.weight` | `[1, d_model]` | f32 |
+| `blk.L.n2.weight` | `[d_model]` | f32 |
 | `blk.L.gate.weight` | `[d_ff, d_model]` | f32 + `.i8` |
 | `blk.L.up.weight` | `[d_ff, d_model]` | f32 + `.i8` |
 | `blk.L.down.weight` | `[d_model, d_ff]` | f32 + `.i8` |
-| `norm.weight` | `[1, d_model]` | f32 |
+| `norm.weight` | `[d_model]` | f32 |
 | `head.weight` | `[vocab, d_model]` | f32 + `.i8` |
 
 كل أوزان التحويل الخطي بالشكل `[out_features, in_features]`، مطابقة لـ
@@ -95,7 +97,8 @@ PyTorch.
 صادقة: مسار fp32 يستخدم الأوزان المدرّبة الأصلية، ومسار int8 يستخدم أوزانًا
 مكمّمة مع تنشيطات مكمّمة.
 
-الكلفة: 1.73 MB إجمالًا بدلًا من نحو 1.1 MB. وهذا مقبول لأثر اختباري.
+الكلفة: الملف 1.73 MB. وتضيف نسخة int8 نحو 0.36 MB إلى موترات fp32، وهذا
+مقبول لأثر اختباري.
 
 ## التحقق
 
