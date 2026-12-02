@@ -1,8 +1,6 @@
 # Axion
 
-<p align="center">
-  <img src="assets/mark.svg" alt="Sifr mark" width="120">
-</p>
+<p align="center"><img src="assets/brand/product.svg" alt="Axion" width="64" height="64"></p>
 
 <p>
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599c?style=flat-square">
@@ -356,6 +354,8 @@ docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
   99.19%. Downstream sampling would need its own calibration.
 - The checkpoint format has no compression and no memory mapping. The loader
   reads the file into a byte buffer and copies tensors into owned vectors.
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/axion/">Axion</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## License
 
