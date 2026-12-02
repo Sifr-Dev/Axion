@@ -161,7 +161,6 @@ void Engine::forward(const int32_t* tokens, int n, float* logits) {
   backend_->linear(w_head_, xn_, logits_, n, V, D);
   backend_->sync();
   backend_->download(logits_, logits, static_cast<size_t>(n) * V);
-  if (cached_len_ + n > max_seq_) throw std::runtime_error("engine: cache overflow");
   cached_len_ += n;
 }
 
@@ -169,6 +168,7 @@ std::vector<int32_t> Engine::generate(const std::vector<int32_t>& prompt,
                                       int max_new, int32_t stop_token) {
   std::vector<int32_t> out;
   if (prompt.empty()) throw std::runtime_error("generate: empty prompt");
+  if (max_new <= 0) return out;
   if (cached_len_ + static_cast<int>(prompt.size()) > max_seq_) {
     throw std::runtime_error("generate: prompt too long");
   }
