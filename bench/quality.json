@@ -70,3 +70,4 @@
   "thresholds": {"int8_exact_copy_delta_max":0.01,"int8_top1_agreement_min":0.99,"per_layer_cosine_min":0.999,"logits_cosine_min":0.999},
   "checks": {"quality": true, "logits": true, "worst_layer_cosine": 0.9995086205, "worst_layer_rel_l2": 0.03136659891}
 }
+

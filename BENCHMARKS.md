@@ -184,3 +184,4 @@ parity failure.
 - `weight_read_gb_s` is a lower bound, not a DRAM bandwidth measurement.
 - No power, energy, thermal-throttling or clock-lock measurement.
 - One machine, one run per backend. p90 is reported so the spread is visible.
+
