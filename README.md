@@ -339,24 +339,6 @@ docs/            DESIGN.md, MODEL_FORMAT.md
 docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
 ```
 
-## Limitations
-
-- Single sequence, batch 1. No continuous batching, paged KV cache, CUDA
-  graphs, streams or multi-GPU.
-- CPU kernels are scalar and single-threaded reference code.
-- GPU support is Ada (sm_89) first. Other architectures need
-  `-DAXION_CUDA_ARCH` and are not tested here.
-- The model is deliberately tiny. It checks the engine; it does not predict
-  large-model throughput.
-- int8 activation quantization is per-row symmetric. Per-group scales and
-  outlier handling are not implemented.
-- Absolute logit drift under int8 reaches 1.25 even though token agreement is
-  99.19%. Downstream sampling would need its own calibration.
-- The checkpoint format has no compression and no memory mapping. The loader
-  reads the file into a byte buffer and copies tensors into owned vectors.
-
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/axion/">Axion</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
-
 ## License
 
 MIT, Copyright (c) 2026 Mohamed Salahy

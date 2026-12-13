@@ -320,23 +320,6 @@ docs/            DESIGN.md وMODEL_FORMAT.md
 docs/ar/         النسختان العربية من DESIGN.md وMODEL_FORMAT.md
 ```
 
-## القيود
-
-- تسلسل واحد ودفعة واحدة. لا توجد دفعات مستمرة ولا ذاكرة KV مُصفّحة ولا CUDA
-  graphs ولا streams ولا تعدد GPUs.
-- أنوية CPU عددية وأحادية الخيط، وهي كود مرجعي.
-- دعم GPU يستهدف معمارية Ada (sm_89) أولًا. وتحتاج المعماريات الأخرى إلى
-  `-DAXION_CUDA_ARCH`، والبناء لها غير مُختبر هنا.
-- النموذج صغير عمدًا. هو يفحص المحرك ولا يتنبأ بإنتاجية نموذج كبير.
-- تكميم تنشيطات int8 متماثل لكل صف. ولا تُنفّذ مقاييس لكل مجموعة ولا معالجة
-  للقيم الشاذة.
-- يبلغ الانحراف المطلق في logits تحت int8 نحو 1.25 رغم أن توافق الرموز 99.19%؛
-  ويحتاج أي أخذ عينات لاحق إلى معايرة خاصة به.
-- صيغة نقطة الحفظ بلا ضغط وبلا تعيين ذاكرة (memory mapping). يقرأ المحمّل
-  الملف إلى مخزن بايتات وينسخ الموترات إلى متجهات يملكها.
-
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/axion/">Axion</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
-
 ## الترخيص
 
 MIT، حقوق النشر (c) 2026 Mohamed Salahy
