@@ -172,16 +172,3 @@ parity table.
 `axion_quality` exits 0 when the quality gates pass and 3 when they do not.
 `axion_parity` exits 0 when parity passes or no GPU is present, and 3 on a
 parity failure.
-
-## Limitations
-
-- Batch 1, one sequence. No continuous batching, paged KV cache, speculative
-  decoding or multi-stream overlap.
-- The model is tiny. Prefill throughput is launch-bound on GPU; these numbers
-  do not predict throughput for a 7B model.
-- CPU kernels are deliberately scalar and single-threaded reference code, not
-  an optimized BLAS/MKL baseline.
-- `weight_read_gb_s` is a lower bound, not a DRAM bandwidth measurement.
-- No power, energy, thermal-throttling or clock-lock measurement.
-- One machine, one run per backend. p90 is reported so the spread is visible.
-
