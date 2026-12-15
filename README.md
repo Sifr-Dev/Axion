@@ -1,6 +1,6 @@
 # Axion
 
-<p align="center"><img src="assets/brand/product.svg" alt="Axion" width="64" height="64"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/axion/main/.github/banner.svg" alt="Axion" width="72" height="72"></p>
 
 <p>
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599c?style=flat-square">
