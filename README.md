@@ -1,15 +1,5 @@
 # Axion
 
-<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/axion/main/.github/banner.svg" alt="Axion" width="72" height="72"></p>
-
-<p>
-  <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599c?style=flat-square">
-  <img alt="CUDA kernels" src="https://img.shields.io/badge/CUDA-hand--written-76b900?style=flat-square">
-  <img alt="Runtime deps: none" src="https://img.shields.io/badge/RUNTIME_DEPS-0-4c1?style=flat-square">
-  <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-green?style=flat-square">
-  <a href="https://github.com/Sifr-Dev/Axion/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sifr-Dev/Axion/actions/workflows/ci.yml/badge.svg"></a>
-</p>
-
 **English** | [العربية](README.ar.md)
 
 Axion is a C++20 transformer inference engine built to be read, run and
