@@ -1,5 +1,7 @@
 # Axion
 
+<p align="center"><img src=".github/banner.svg" alt="Axion" width="72" height="72"></p>
+
 **English** | [العربية](README.ar.md)
 
 Axion is a C++20 transformer inference engine built to be read, run and
