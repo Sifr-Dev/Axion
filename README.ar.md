@@ -322,7 +322,7 @@ docs/ar/         النسختان العربية من DESIGN.md وMODEL_FORMAT.m
 
 ## الترخيص
 
-MIT، حقوق النشر (c) 2026 Mohamed Salahy
-<salahy@tutanota.com>.
+MIT، حقوق النشر (c) 2026 Mohamed Abdullah Salahi
+<mohamed@salahi.dev>.
 
 </div>

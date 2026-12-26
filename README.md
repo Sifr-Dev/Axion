@@ -334,4 +334,4 @@ docs/ar/         Arabic editions of DESIGN.md and MODEL_FORMAT.md
 ## License
 
 MIT, Copyright (c) 2026 Mohamed Salahi
-<Salahi@tutanota.com>.
+<mohamed@salahi.dev>.
